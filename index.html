@@ -158,20 +158,33 @@ Data</td>
 <a href="#define-semantic-types-and-profiles">2 Define Semantic Types
 and Profiles</a>
 </div>
+<div class="contents-entry contents-level-2">
+<a href="#semantic-types">2.1 Semantic Types</a>
+</div>
+<div class="contents-entry contents-level-2">
+<a href="#deposition-profiles">2.2 Deposition Profiles</a>
+</div>
+<div class="contents-entry contents-level-2">
+<a href="#suggestions-formats-and-matching">2.3 Suggestions, Formats and
+Matching</a>
+</div>
+<div class="contents-entry contents-level-2">
+<a href="#interview-example">2.4 Interview Example</a>
+</div>
 <div class="contents-entry contents-level-1">
 <a href="#implementation-walkthrough-cesnet-invenio">3 Implementation
 Walkthrough: CESNET Invenio</a>
 </div>
 <div class="contents-entry contents-level-2">
-<a href="#install-the-plugin-and-enable-it-on-the-model">3.1 Install the
-Plugin and Enable It on the Model</a>
+<a href="#install-the-plugin">3.1 Install the Plugin</a>
 </div>
 <div class="contents-entry contents-level-2">
 <a href="#add-the-interview-configuration">3.2 Add the Interview
 Configuration</a>
 </div>
 <div class="contents-entry contents-level-2">
-<a href="#connect-the-deposit-form">3.3 Connect the Deposit Form</a>
+<a href="#adapt-the-controls-and-use-the-api">3.3 Adapt the Controls and
+Use the API</a>
 </div>
 <div class="contents-entry contents-level-2">
 <a href="#follow-a-deposit-from-draft-to-publication">3.4 Follow a
@@ -211,6 +224,26 @@ Resources</a>
 <a href="#fig-repository-architecture"><strong>Figure 1.</strong> Parts
 of profile-guided deposition in a CESNET Invenio repository.</a>
 </div>
+<div class="contents-entry contents-level-1">
+<a href="#fig-profile-comparison"><strong>Figure 2.</strong> Requirement
+cards for the same transcript and guide under two profiles. (a) Recorded
+interview still needs a recording. (b) Transcribed interview has its
+required transcript.</a>
+</div>
+<div class="contents-entry contents-level-1">
+<a href="#fig-file-assignments"><strong>Figure 3.</strong> File
+assignments after adding the recording. The selected meanings are
+highlighted, and each file has a description.</a>
+</div>
+<div class="contents-entry contents-level-1">
+<a href="#fig-record-file-meanings"><strong>Figure 4.</strong> File
+meanings on the page of the published record.</a>
+</div>
+<div class="contents-entry contents-level-1">
+<a href="#fig-search-filters"><strong>Figure 5.</strong> Search filters
+with <strong>Interview transcript</strong> selected. The counts show the
+matching datasets for each profile and file type.</a>
+</div>
 <h1 class="unnumbered unlisted same-page">List of Tables</h1>
 <div class="contents-entry contents-level-1">
 <a href="#tbl-interview-profiles"><strong>Table 1.</strong> File
@@ -230,7 +263,7 @@ GROMACS file requirements for one experiment.</a>
 </div>
 <div class="contents-entry contents-level-1">
 <a href="#tbl-processing-answers"><strong>Table 5.</strong> What a
-processing service needs to know and where a deposit provides it.</a>
+deposit stores and how a processing service uses it.</a>
 </div>
 </div>
 <h1 class="unnumbered unlisted" id="executive-summary">Executive
@@ -238,102 +271,132 @@ Summary</h1>
 <p>This document is a guide for repository builders who want to add
 profile-guided deposition to a research data repository. Profile-guided
 deposition helps depositors supply the files their community expects and
-record what each file means. The guide builds on the concept and
-demonstration presented in M5.1.2, “Profile-guided deposition: concept
-and demonstration”.</p>
-<p>The guide first explains how to define shared semantic types and
-deposition profiles, using the interview example from M5.1.2. It then
+record what each file means. The deliverable also includes its
+implementation: the oarepo-pgd plugin, which adds profile-guided
+deposition to CESNET Invenio repositories, and a demonstrator repository
+with the plugin installed and configured.</p>
+<p>Repository builders define semantic types once and reuse them in
+several deposition profiles. In the guide’s interview example, the
+profiles for recorded and transcribed interviews use the same semantic
+types; one requires a recording and the other a transcript. The guide
 describes the components a repository needs: community configuration,
 deposition controls, a profile checker, search filters, a record page
 view, and the repository’s own file, metadata and lifecycle services. A
 step-by-step walkthrough shows how to install the oarepo-pgd plugin in a
-CESNET Invenio repository, add the interview configuration, connect the
-deposit form, and follow a deposit from draft to publication. Labels and
-guidance can be written in several languages, and the plugin’s own texts
-come in English and Czech.</p>
+CESNET Invenio repository, add the interview configuration and connect
+it to the deposit form and the record page. Screenshots follow an
+interview deposit from draft to publication. Labels and guidance can be
+written in several languages, and the plugin’s own texts come in English
+and Czech.</p>
 <p>Further examples show how the same profile format supports catch-all
 deposits, cryo-EM maps and molecular-dynamics simulations following the
 BioSim CZ architecture. The guide also outlines how processing services
 can use file annotations to select inputs, extract metadata and combine
 files in previews.</p>
-<p>Profile-guided deposition contributes to FAIRness through explicit
-file expectations and machine-readable file meanings. A broader
-assessment of FAIRness also covers identifiers, access, licensing and
-preservation.</p>
+<p>Profile-guided deposition contributes to FAIRness. The repository
+states which files each kind of dataset needs and checks a deposit
+against these requirements before publication. It also keeps the meaning
+of each file as machine-readable metadata, and readers can search for
+datasets by the types of their files.</p>
 <h1 data-number="1" id="introduction"><span
 class="header-section-number">1</span> Introduction</h1>
-<p>Profile-guided deposition helps depositors supply the expected files
-and describe what they mean. <strong>Semantic types</strong> identify
-what individual files represent, independently of their format. A
-<strong>deposition profile</strong> uses these shared meanings to define
-file requirements and guidance for a kind of dataset. Several profiles
-can reuse the same semantic types.</p>
-<p>M5.1.2, “Profile-guided deposition: concept and demonstration”,
-introduces the approach and its terminology and illustrates its use from
-the depositor’s viewpoint with an interview example: a depositor shares
-an interview recording, its transcript and an interview guide, and
-switches between profiles for recorded and transcribed interviews. This
-guide continues that example and extends the approach to two further
-kinds of data with their own profiles: cryo-EM maps and
-molecular-dynamics simulations. It explains how to incorporate the
-approach into a repository, covering the general design and its
-implementation in <a href="https://nrp-cz.github.io/docs/">CESNET
-Invenio</a>, the Invenio-based repository platform used within NRP,
-distributed as the OARepo software packages.</p>
-<p>The guide uses the three roles from M5.1.2. The <strong>repository
-builder</strong> turns community requirements into semantic types,
-profiles and guidance. The <strong>depositor</strong> uploads files and
-reviews their annotations. <strong>Consumers</strong> are people or
-software that use the files and their annotations to understand or
-process the dataset.</p>
+<p>The <a href="https://doi.org/10.1038/sdata.2016.18">FAIR
+principles</a> aim to make data findable, accessible, interoperable and
+reusable. What this means in practice depends on the field. A research
+community agrees which standards its data follow, which files a dataset
+should contain and how to describe them. It can agree these choices
+directly or record them in a <a
+href="https://www.gofair.foundation/fip">FAIR Implementation
+Profile</a>, a collection of the community’s implementation choices for
+each FAIR principle. A repository helps depositors follow these choices
+when it explains which files to include and asks what each file
+means.</p>
 <p>The NRP <a href="https://doi.org/10.71495/5dv6-v116">analysis of
 procedures for implementing the FAIR principles</a> recommends that
 repositories support the data standards of each research field and offer
 tools in the user interface for checking whether uploaded data comply.
 The analysis describes a repository’s rules through its metadata profile
-and data policy. A deposition profile adds file requirements to these
-rules.</p>
+and data policy, together with the community’s FAIR Implementation
+Profile where one exists. A deposition profile adds file requirements to
+these rules.</p>
+<p>Profile-guided deposition helps depositors supply the expected files
+and describe what they mean. <strong>Semantic types</strong> identify
+what individual files represent, independently of their format. A
+<strong>deposition profile</strong> uses these shared meanings to define
+file requirements and guidance for a kind of dataset. Several profiles
+can reuse the same semantic types. The approach builds on established
+practices: <a href="https://doi.org/10.3233/DS-210053">profiles that
+describe research packages</a>, <a
+href="https://doi.org/10.1038/s41597-022-01815-3">community-defined
+templates that guide metadata entry</a> and <a
+href="https://www.dublincore.org/specifications/dublin-core/profile-guidelines/">application
+profiles</a> that reuse terms from shared vocabularies and add
+constraints and usage guidelines. It applies them to the files of a
+deposit.</p>
+<p>Three roles take part. The <strong>repository builder</strong> turns
+community requirements into semantic types, profiles and guidance. The
+<strong>depositor</strong> uploads files and reviews their annotations.
+<strong>Consumers</strong> are people or software that use the files and
+their annotations to understand or process the dataset.</p>
 <p>The repository already uploads files, saves metadata, controls access
-and manages publication. Profile support adds configuration, file
-annotations, deposition controls and a publication check to these
-existing services. Within NRP, the repository’s metadata profile
-describes the dataset as a whole and maps it to the common Czech Core
-Metadata Model (CCMM) record for discovery in the National Metadata
-Directory. The basic extension adds two fields for file information and
-leaves the existing dataset description and its mappings unchanged. It
-stores file annotations in the repository record. Adding them to
+and manages publication. Profile-guided deposition adds configuration,
+file annotations, deposition controls and a publication check to these
+services. Within NRP, the repository’s metadata profile describes the
+dataset as a whole and maps it to the common Czech Core Metadata Model
+(CCMM) record for discovery in the National Metadata Directory.
+Profile-guided deposition adds two fields for file information to the
+repository record and stores the file annotations there. The existing
+dataset description and its mappings stay unchanged. Adding them to
 metadata exports, such as DataCite, and to the CCMM record for the
 National Metadata Directory is a later step.</p>
+<p>The first chapters follow one example: a depositor shares an
+interview recording, its transcript and an interview guide, and two
+profiles describe recorded and transcribed interviews. The
+implementation walkthrough uses <a
+href="https://nrp-cz.github.io/docs/">CESNET Invenio</a>, the
+Invenio-based repository platform used within NRP and built on the
+OARepo software packages. Later chapters add profiles for catch-all
+deposits, cryo-EM maps and molecular-dynamics simulations following the
+BioSim CZ architecture.</p>
 <h1 data-number="2" id="define-semantic-types-and-profiles"><span
 class="header-section-number">2</span> Define Semantic Types and
 Profiles</h1>
-<p>The repository builder turns community requirements into semantic
-types and deposition profiles. Communities choose requirements from
-their standards and practices. A <a
-href="https://www.gofair.foundation/fip">FAIR Implementation
-Profile</a>, where available, can inform these choices. Keeping terms,
-constraints and guidance separate follows established <a
-href="https://www.dublincore.org/specifications/dublin-core/profile-guidelines/">application-profile
-practice</a>.</p>
+<p>The repository builder works with domain scientists to turn community
+requirements into semantic types and deposition profiles. The semantic
+types are defined once, separately from the profiles, so that several
+profiles use the same meanings.</p>
+<h2 data-number="2.1" id="semantic-types"><span
+class="header-section-number">2.1</span> Semantic Types</h2>
 <p>Each <strong>semantic type</strong> has a stable identifier, a
-display label and a definition. Profiles refer to these identifiers, and
-file annotations record them. The repository requires an annotation for
-every file, and a file can carry only the types its profile permits. A
-builder who wants a profile to accept miscellaneous files, such as a
-README or a list of checksums, defines a shared type <code>other</code>
-and lists it in that profile. The depositor selects it and adds a
-description saying what the file is. A profile without
-<code>other</code> accepts only files that its own types describe.</p>
+display label and a definition. The label and the definition can be
+written in several languages, and the repository shows each reader the
+text in their language. Profiles refer to these identifiers, and file
+annotations record them. A semantic type describes what a file
+represents within the dataset, independently of its format: an interview
+transcript remains a transcript whether it is saved as plain text or
+PDF. A file can carry several semantic types when it contains several
+kinds of information.</p>
+<p>The repository requires an annotation for every file, and a file can
+carry only the types its profile permits. A builder who wants a profile
+to accept miscellaneous files, such as a README or a list of checksums,
+defines a shared type <code>other</code> and lists it in that profile.
+The depositor selects it and adds a description saying what the file is.
+A profile without <code>other</code> accepts only files that its own
+types describe.</p>
+<h2 data-number="2.2" id="deposition-profiles"><span
+class="header-section-number">2.2</span> Deposition Profiles</h2>
 <p>Each <strong>deposition profile</strong> has an identifier, a
 revision, a display name, the semantic types a depositor may assign, and
 a list of file requirements. Each requirement has a label, a level,
 count limits, the semantic types that match it and guidance text for the
-depositor. The level sets how the repository checks the requirement:</p>
+depositor. The profile’s name, the requirement labels and the guidance
+can also be written in several languages. The level sets how the
+repository checks the requirement:</p>
 <ul>
 <li><strong>Required:</strong> a count below the minimum blocks
 publication.</li>
 <li><strong>Recommended:</strong> a count below the minimum is shown to
-the depositor as a notice, and publication stays open.</li>
+the depositor as a notice, and the depositor can still publish.</li>
 <li><strong>Optional:</strong> matching files are counted and shown to
 the depositor.</li>
 </ul>
@@ -341,9 +404,12 @@ the depositor.</li>
 The configuration must be consistent: an optional requirement has a
 minimum of 0, a recommended requirement has a minimum of at least 1, and
 a maximum is at least the minimum. Requirements that list the same
-semantic types count the same files, so a required minimum above another
-such requirement’s maximum would block every deposit; the repository
-refuses such a profile.</p>
+semantic types count the same files. If one of them requires more files
+than another allows, no deposit can meet both, and the repository
+refuses the profile.</p>
+<h2 data-number="2.3" id="suggestions-formats-and-matching"><span
+class="header-section-number">2.3</span> Suggestions, Formats and
+Matching</h2>
 <p>Each permitted type can also carry filename suggestions and a list of
 accepted formats. Filename suggestions help the form propose a type, and
 they belong to the profile because naming conventions differ between
@@ -352,29 +418,44 @@ file uses a representation the community accepts for that meaning, for
 example WAV or FLAC for interview recordings. The meaning itself stays
 independent of format: every permitted type remains selectable for any
 file, and the checks report a format the profile does not accept.</p>
-<p>Requirement matches are derived from the assigned semantic types and
-the repository’s current file inventory. A filename suggestion becomes
-an assignment as soon as the file is uploaded, and the depositor can
-inspect and correct it. A file matches a requirement when any of its
-types appears in that requirement’s list. Each distinct file counts once
-per matching requirement. Changing the selected profile preserves file
-annotations and applies the new requirements to them.</p>
-<p>The examples in this guide start from the interview example
-introduced in M5.1.2, “Profile-guided deposition: concept and
-demonstration”. In that example, a depositor shares an interview
-recording, its transcript and an interview guide. The example uses three
-shared semantic types and two deposition profiles. The semantic types
-are defined as follows:</p>
+<p>A filename suggestion becomes an assignment as soon as the file is
+uploaded, and the depositor reviews it and corrects it where needed. A
+PDF can be an interview transcript or an interview guide, and only the
+depositor knows which.</p>
+<p>A file matches a requirement when the requirement lists any of the
+file’s assigned semantic types. Only the files the repository currently
+holds for the deposit count, and each file counts once per matching
+requirement, even when several of its types appear in the list. Changing
+the selected profile preserves file annotations and applies the new
+requirements to them.</p>
+<h2 data-number="2.4" id="interview-example"><span
+class="header-section-number">2.4</span> Interview Example</h2>
+<p>In the interview example, a depositor shares an interview recording,
+its transcript and an interview guide. The example uses three shared
+semantic types and two deposition profiles. The semantic types are
+defined as follows, in English and Czech:</p>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">-</span><span class="at"> </span><span class="fu">id</span><span class="kw">:</span><span class="at"> interview-recording</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">label</span><span class="kw">:</span><span class="at"> Interview recording</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">definition</span><span class="kw">:</span><span class="at"> A recording of an interview session.</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="kw">-</span><span class="at"> </span><span class="fu">id</span><span class="kw">:</span><span class="at"> interview-transcript</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">label</span><span class="kw">:</span><span class="at"> Interview transcript</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">definition</span><span class="kw">:</span><span class="at"> A written transcription of an interview session.</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="kw">-</span><span class="at"> </span><span class="fu">id</span><span class="kw">:</span><span class="at"> interview-guide</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">label</span><span class="kw">:</span><span class="at"> Interview guide</span></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">definition</span><span class="kw">:</span><span class="at"> The questions or prompts used by the interviewer.</span></span></code></pre></div>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">label</span><span class="kw">:</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">en</span><span class="kw">:</span><span class="at"> Interview recording</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">cs</span><span class="kw">:</span><span class="at"> Nahrávka rozhovoru</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">definition</span><span class="kw">:</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">en</span><span class="kw">:</span><span class="at"> A recording of an interview session.</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">cs</span><span class="kw">:</span><span class="at"> Zvukový nebo obrazový záznam rozhovoru.</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="kw">-</span><span class="at"> </span><span class="fu">id</span><span class="kw">:</span><span class="at"> interview-transcript</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">label</span><span class="kw">:</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">en</span><span class="kw">:</span><span class="at"> Interview transcript</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">cs</span><span class="kw">:</span><span class="at"> Přepis rozhovoru</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">definition</span><span class="kw">:</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">en</span><span class="kw">:</span><span class="at"> A written transcription of an interview session.</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">cs</span><span class="kw">:</span><span class="at"> Písemný přepis rozhovoru.</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="kw">-</span><span class="at"> </span><span class="fu">id</span><span class="kw">:</span><span class="at"> interview-guide</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">label</span><span class="kw">:</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">en</span><span class="kw">:</span><span class="at"> Interview guide</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">cs</span><span class="kw">:</span><span class="at"> Scénář rozhovoru</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">definition</span><span class="kw">:</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">en</span><span class="kw">:</span><span class="at"> The questions or prompts used by the interviewer.</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">cs</span><span class="kw">:</span><span class="at"> Otázky nebo podněty, které tazatel použil.</span></span></code></pre></div>
 <p>These local identifiers work within one repository. When annotations
 are exported or shared, consumers need the published definitions or the
 persistent URI of an equivalent community term.</p>
@@ -408,9 +489,15 @@ illustrative interview profiles.</p></caption>
 </tr>
 </tbody>
 </table>
+<p>The two profiles expect different files from the same material. A
+deposit with a transcript and an interview guide meets the Transcribed
+interview profile, while the Recorded interview profile still asks for a
+recording. The interview guide has the same meaning under both profiles,
+and the depositor’s annotations stay when the profile changes. The
+walkthrough in the next chapter shows this in the deposit form.</p>
 <p>The Transcribed interview profile is shown below in the configuration
-format used by the implementation walkthrough, with shortened guidance
-and fewer filename patterns:</p>
+format used by the implementation walkthrough, with fewer filename
+patterns and English texts only:</p>
 <div class="sourceCode" id="cb2"><pre
 class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">id</span><span class="kw">:</span><span class="at"> transcribed-interview</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">revision</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;1.0&quot;</span></span>
@@ -442,29 +529,30 @@ list names the permitted types; a file can carry only these types. Their
 which the depositor can change. When several patterns match, the most
 specific one decides; if equally specific patterns belong to different
 types, no type is pre-selected. The optional <code>formats</code> list
-names the accepted formats, identified here by file suffix; the guide
-type omits it and accepts any format. A repository can also identify
-formats from file content. Each entry in <code>requirements</code> sets
-its <code>level</code>, a <code>min_files</code> count and an optional
-<code>max_files</code> count; omitting <code>max_files</code> leaves the
-upper count unrestricted. The <code>help</code> text explains what to
-provide. The exact pattern <code>interview.txt</code> matches the
-transcript filename used in the M5.1.2 example.</p>
+names the accepted formats, identified here by file suffix; the
+interview-guide type omits it and accepts any format. A repository can
+also identify formats from file content. Each entry in
+<code>requirements</code> sets its <code>level</code>, a
+<code>min_files</code> count and an optional <code>max_files</code>
+count; omitting <code>max_files</code> leaves the upper count
+unrestricted. The <code>help</code> text explains what to provide. Each
+text is either a single string, as in this profile, or a mapping from
+language codes to strings, as in the semantic types above. The exact
+pattern <code>interview.txt</code> matches the transcript file used in
+the walkthrough.</p>
 <h1 data-number="3" id="implementation-walkthrough-cesnet-invenio"><span
 class="header-section-number">3</span> Implementation Walkthrough:
 CESNET Invenio</h1>
-<p>A CESNET Invenio repository already uploads files, saves metadata,
-controls access and manages publication. The <a
-href="https://github.com/sb-ncbr/oarepo-pgd/tree/v0.4.1">oarepo-pgd
-plugin, version 0.4.1</a>, adds profile-guided deposition to these
-services. To use it, the repository builder first installs the plugin,
-enables it on the dataset model and connects the deposit form. These are
-manual steps, done once. The builder then describes the community’s
-files as semantic types and deposition profiles in YAML files next to
-the model. The plugin supplies the deposition controls, the profile
-checker, the search filters and the record page view. <a
-href="#fig-repository-architecture">Figure 1</a> shows these parts and
-who supplies them.</p>
+<p>The <a href="https://github.com/sb-ncbr/oarepo-pgd">oarepo-pgd
+plugin</a>, developed as part of this deliverable, adds profile-guided
+deposition to the existing services of a CESNET Invenio repository. To
+use it, the repository builder installs the plugin once and adds the
+configuration. The configuration describes the community’s files as
+semantic types and deposition profiles in YAML files next to the model,
+and it grows with each new domain. The plugin supplies the deposition
+controls, the profile checker, the search filters and the record page
+view. <a href="#fig-repository-architecture">Figure 1</a> shows these
+parts and who supplies them.</p>
 <figure id="fig-repository-architecture" class="document-figure">
 <pre class="mermaid"><code>flowchart TB
     subgraph Builder[&quot;Repository builder&quot;]
@@ -534,8 +622,9 @@ suggested type of each file and sees the requirement counts.</td>
 <tr>
 <td>Profile checker</td>
 <td>Plugin</td>
-<td>On the server, it checks the annotations and requirements against
-the draft’s current files on every save and before publication.</td>
+<td>On the server, for deposits with files enabled, it checks the
+annotations and requirements against the draft’s current files whenever
+an existing draft is saved, and before publication.</td>
 </tr>
 <tr>
 <td>Search filters</td>
@@ -564,159 +653,229 @@ annotations.</td>
 </tr>
 </tbody>
 </table>
-<p>The following steps are for a repository generated from the standard
-CESNET Invenio templates on <code>oarepo-app</code> 8 (OARepo 14.2,
-InvenioRDM 14), and they describe version 0.4.1 of the plugin. They say
-what the repository builder does and why. The <a
+<h2 data-number="3.1" id="install-the-plugin"><span
+class="header-section-number">3.1</span> Install the Plugin</h2>
+<p>Installation connects the plugin to the repository’s dataset model in
+five logical steps:</p>
+<ol type="1">
+<li><strong>Add the plugin</strong> to the repository’s software
+packages.</li>
+<li><strong>Enable it on the dataset model.</strong> The model gains two
+metadata fields, one for the selected profile and one for the file
+annotations, together with the profile checker and the two search
+filters. The model’s existing metadata stay unchanged.</li>
+<li><strong>Add the configuration</strong> of semantic types and
+profiles next to the model, as the next section describes. Each model
+that uses the plugin needs at least one profile before the repository
+can start.</li>
+<li><strong>Connect the deposit form and the record page.</strong> The
+deposit form receives the semantic types and profiles, and the record
+page receives the file meanings.</li>
+<li><strong>Update an existing search index</strong> to include the two
+new fields, which the repository needs to save drafts with a profile.
+Search results are incomplete while the existing records are indexed
+again, so the builder plans this step like other maintenance.</li>
+</ol>
+<p>The <a
 href="https://github.com/sb-ncbr/oarepo-pgd/blob/v0.4.1/README.md#installation">plugin’s
-README for that version</a> gives the exact commands and code, and the
-README of a later version describes that version’s steps. The <a
+README</a> gives the installation commands and code. It describes
+version 0.4.1 of the plugin, for a repository generated from the
+standard CESNET Invenio templates on <code>oarepo-app</code> 8 (OARepo
+14.2, InvenioRDM 14); each later version has its own README.</p>
+<p>After installation, the standard tabbed deposit form renames its
+files tab to <strong>Files and meanings</strong> and shows the profile
+controls there. When a model has only one profile, the form preselects
+it for a draft without a profile. The controls follow the repository’s
+visual style. On the page of a published record, readers who may access
+its files see a <strong>File meanings</strong> section.</p>
+<p>The <a
 href="https://github.com/krab1k/profile-guided-deposition">demonstrator
-repository</a> records the result of these steps as tags:</p>
+repository</a> records the result as tags:</p>
 <ul>
 <li><code>d5.1.3-baseline</code> is the generated repository with a
 dataset model, offering English and Czech.</li>
-<li><code>d5.1.3-plugin</code> adds the installed and connected plugin
-with the interview configuration. The <a
+<li><code>d5.1.3-plugin</code> adds the installed plugin with the
+interview configuration. The <a
 href="https://github.com/krab1k/profile-guided-deposition/compare/d5.1.3-baseline...d5.1.3-plugin">difference
-from the baseline</a> shows the installation in
-<code>pyproject.toml</code> and its lock file,
-<code>models/datasets/model.py</code>,
-<code>ui/datasets/__init__.py</code>, the record page template and the
-YAML files of the interview configuration.</li>
+from the baseline</a> shows the repository changes for the plugin and
+the two interview profiles.</li>
 </ul>
-<h2 data-number="3.1"
-id="install-the-plugin-and-enable-it-on-the-model"><span
-class="header-section-number">3.1</span> Install the Plugin and Enable
-It on the Model</h2>
-<p>The builder adds the plugin’s tagged release to the repository’s
-dependencies and enables the plugin on the dataset model. Enabling it
-adds two metadata fields to the model, one for the selected profile and
-one for the file annotations, so the model’s own metadata description
-stays unchanged. The plugin reads its configuration from a directory
-next to the model and finds the model’s deposit form through the model’s
-user interface configuration. A repository generated from the standard
-templates already follows these conventions.</p>
 <h2 data-number="3.2" id="add-the-interview-configuration"><span
 class="header-section-number">3.2</span> Add the Interview
 Configuration</h2>
 <p>The configuration lives in two directories next to the model:</p>
 <ul>
 <li><code>models/datasets/config/semantic-types/</code> holds the
-semantic types. Place the three interview types shown above in
-<code>interviews.yaml</code>.</li>
+semantic types, here the three interview types shown above.</li>
 <li><code>models/datasets/config/profiles/</code> holds one file per
-profile. Place the Transcribed interview profile in
-<code>transcribed-interview.yaml</code>. Add
-<code>recorded-interview.yaml</code> with the same structure, a required
-recording, an optional transcript and an optional guide.</li>
+profile, here Transcribed interview as shown above and Recorded
+interview, which requires a recording and accepts a transcript and a
+guide as optional files.</li>
 </ul>
-<p>The plugin reads every YAML file (<code>.yaml</code> or
-<code>.yml</code>) in both directories at startup. Each label,
-definition, profile name and help text is either one text or a mapping
-of language codes to texts, such as
-<code>{en: Interview transcript, cs: Přepis rozhovoru}</code>. The
-repository shows each reader the text in their language, with English as
-the fallback; the plugin’s own texts come in English and Czech. A
-mistake in a file, such as a repeated key, stops startup with a message
-naming the file and line. An enabled model needs at least one
-profile.</p>
-<h2 data-number="3.3" id="connect-the-deposit-form"><span
-class="header-section-number">3.3</span> Connect the Deposit Form</h2>
-<p>The builder adds the plugin’s component to the model’s user interface
-configuration and includes the plugin’s template in the model’s record
-page. The component passes the configuration to the deposit form and the
-file meanings to the record page. After the repository is installed
-again, the standard tabbed form renames its files tab to <strong>Files
-and meanings</strong> and shows the profile controls there. When a model
-has only one profile, the form selects it for a draft that has none. The
-controls use the repository’s theme, so the plugin brings no stylesheet
-and needs no change to the repository’s JavaScript.</p>
-<p>A repository whose search index was created before the plugin was
-installed also rebuilds that index, because the two metadata fields are
-new to it, and drafts with a profile cannot be saved until the index has
-them. Search results are incomplete until the records are indexed again,
-so the builder plans the rebuild like other maintenance. The plugin’s
-README gives the procedure.</p>
-<p>A repository can change how the controls look while the plugin keeps
-the checks: the profile selector, the requirement cards, the file
-assignments table and the semantic definitions can each be replaced by
-the repository’s own component, and the record page table by the
-repository’s own template. A repository with its own deposit form places
-the controls itself. The <a
-href="https://github.com/sb-ncbr/oarepo-pgd/blob/v0.4.1/docs/deposit-form.md">plugin’s
-deposit form documentation</a> describes both. An independent frontend
-or other software uses two endpoints of the plugin: one serves the
-configuration, and one checks a saved draft and returns each problem
-with a code, together with the file count and state of each requirement.
-The <a
-href="https://github.com/sb-ncbr/oarepo-pgd/blob/v0.4.1/docs/api.md">plugin’s
+<p>The <a
+href="https://github.com/krab1k/profile-guided-deposition/tree/d5.1.3-plugin/models/datasets/config">demonstrator’s
+interview configuration</a> contains both profiles in full, with Czech
+texts and further filename patterns.</p>
+<p>The repository checks the configuration when it starts and starts
+only when the configuration is valid. A message names each file with a
+mistake. A text given in several languages is shown in the reader’s
+language. When that language is missing, the repository shows English,
+and without English the first language given. The plugin’s own texts,
+such as the form’s buttons and the check’s messages, come in English and
+Czech.</p>
+<h2 data-number="3.3" id="adapt-the-controls-and-use-the-api"><span
+class="header-section-number">3.3</span> Adapt the Controls and Use the
+API</h2>
+<p>The builder can change how the controls look, and the plugin keeps
+running the checks. The profile selector, the requirement cards, the
+file assignments table and the semantic definitions can each be replaced
+by the repository’s own component. The record page table can be replaced
+by the repository’s own template. A repository with its own deposit form
+places the controls itself. The <a
+href="https://github.com/sb-ncbr/oarepo-pgd/blob/main/docs/deposit-form.md">plugin’s
+deposit form documentation</a> describes both.</p>
+<p>An independent frontend or other software uses two endpoints of the
+plugin: one serves the configuration, and one checks a saved draft and
+returns each problem with a code, together with the file count and state
+of each requirement. The <a
+href="https://github.com/sb-ncbr/oarepo-pgd/blob/main/docs/api.md">plugin’s
 API documentation</a> describes both endpoints, the two fields and what
 saving and publication report.</p>
 <h2 data-number="3.4"
 id="follow-a-deposit-from-draft-to-publication"><span
 class="header-section-number">3.4</span> Follow a Deposit from Draft to
 Publication</h2>
-<p>In <strong>Files and meanings</strong>, the depositor selects
-<strong>Transcribed interview</strong>. With no files, the transcript
-requirement counts 0 of at least 1 file. After the upload of
-<code>interview.txt</code>, the filename pattern suggests
-<strong>Interview transcript</strong>, and the depositor can change the
-assignment. With that meaning assigned, the file satisfies the
-transcript requirement; an interview guide remains optional. The form
-shows the counts and marks each rule that still fails.</p>
+<p>A depositor has an interview transcript and the interview guide
+ready, and the recording will follow. In <strong>Files and
+meanings</strong>, they select <strong>Recorded interview</strong> and
+upload <code>interview.txt</code> and <code>interview-guide.pdf</code>.
+The filename patterns suggest <strong>Interview transcript</strong> and
+<strong>Interview guide</strong>, and the depositor reviews these
+suggestions. The requirement cards in <a
+href="#fig-profile-comparison">Figure 2</a>(a) show that the transcript
+and the guide are present and the required recording is missing. Each
+card explains which files are expected, lists the semantic types that
+count toward the requirement and the expected number of files, and shows
+how many distinct files match. The depositor can save the draft while
+preparing the remaining files.</p>
+<p>Selecting <strong>Transcribed interview</strong> changes the
+requirements: the uploaded transcript now meets the required count, as
+<a href="#fig-profile-comparison">Figure 2</a>(b) shows. The transcript
+and the guide keep their meanings, and the interview guide counts under
+both profiles.</p>
+<figure id="fig-profile-comparison" class="document-figure">
+<div>
+<p><img src="media/deposit-recorded-interview.png"
+style="width:80.0%" /></p>
+<p><em>(a) Recorded interview.</em></p>
+<p><img src="media/deposit-transcribed-interview.png"
+style="width:80.0%" /></p>
+<p><em>(b) Transcribed interview.</em></p>
+</div>
+<figcaption><p><strong>Figure 2.</strong> Requirement cards for the same
+transcript and guide under two profiles. (a) Recorded interview still
+needs a recording. (b) Transcribed interview has its required
+transcript.</p></figcaption>
+</figure>
+<p>The depositor returns to <strong>Recorded interview</strong> and
+uploads <code>interview.wav</code>, for which the form suggests
+<strong>Interview recording</strong>. In the file assignments in <a
+href="#fig-file-assignments">Figure 3</a>, the depositor can change the
+meanings of each file and add a description. The recording requirement
+is now met.</p>
+<figure id="fig-file-assignments" class="document-figure">
+<p><img src="media/deposit-file-meanings.png" style="width:80.0%" /></p>
+<figcaption><p><strong>Figure 3.</strong> File assignments after adding
+the recording. The selected meanings are highlighted, and each file has
+a description.</p></figcaption>
+</figure>
 <p>The saved draft stores the selected profile and one annotation for
 each file in its metadata:</p>
 <div class="sourceCode" id="cb4"><pre
 class="sourceCode json"><code class="sourceCode json"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;pgd_deposition_profile&quot;</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;transcribed-interview&quot;</span><span class="fu">,</span> <span class="dt">&quot;revision&quot;</span><span class="fu">:</span> <span class="st">&quot;1.0&quot;</span><span class="fu">},</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;pgd_deposition_profile&quot;</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;recorded-interview&quot;</span><span class="fu">,</span> <span class="dt">&quot;revision&quot;</span><span class="fu">:</span> <span class="st">&quot;1.0&quot;</span><span class="fu">},</span></span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;pgd_file_annotations&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;file_key&quot;</span><span class="fu">:</span> <span class="st">&quot;interview.txt&quot;</span><span class="fu">,</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;semantic_types&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;interview-transcript&quot;</span><span class="ot">]</span><span class="fu">,</span></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;description&quot;</span><span class="fu">:</span> <span class="st">&quot;Transcript of the interview&quot;</span></span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span></span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span></span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span><span class="dt">&quot;file_key&quot;</span><span class="fu">:</span> <span class="st">&quot;interview.txt&quot;</span><span class="fu">,</span> <span class="dt">&quot;semantic_types&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;interview-transcript&quot;</span><span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>     <span class="dt">&quot;description&quot;</span><span class="fu">:</span> <span class="st">&quot;Transcript of the interview&quot;</span><span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span><span class="dt">&quot;file_key&quot;</span><span class="fu">:</span> <span class="st">&quot;interview-guide.pdf&quot;</span><span class="fu">,</span> <span class="dt">&quot;semantic_types&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;interview-guide&quot;</span><span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>     <span class="dt">&quot;description&quot;</span><span class="fu">:</span> <span class="st">&quot;Questions asked by the interviewer&quot;</span><span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span><span class="dt">&quot;file_key&quot;</span><span class="fu">:</span> <span class="st">&quot;interview.wav&quot;</span><span class="fu">,</span> <span class="dt">&quot;semantic_types&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;interview-recording&quot;</span><span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>     <span class="dt">&quot;description&quot;</span><span class="fu">:</span> <span class="st">&quot;Audio recording of the interview&quot;</span><span class="fu">}</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
 <p>Here <code>file_key</code> is the name under which the repository
 stores the file in the record, exactly as the depositor’s computer
 supplied it. The depositor selects the profile by name, and the plugin
 records its revision.</p>
-<p>The profile checker runs on the server for every draft that has files
-enabled, including a draft with no uploads yet. It checks the selected
-profile and revision, the file annotations and the configured counts
-against the draft’s current files, and checks accepted formats by
-filename suffix. Only completed uploads count, so a publish request
-cannot rely on a file that is still uploading. A draft save reports the
-errors and keeps the draft. The same errors block publication through
-the form, a publish request or the API. A recommended requirement below
-its minimum is marked in yellow in the form and leaves publication open.
-A record with files disabled has no files to describe, so the form and
-the server apply no profile to it.</p>
-<p>After publication, the record’s page shows a <strong>File
-meanings</strong> table with the selected profile and each file’s
-semantic types and description. The search page offers two filters,
-<strong>Dataset category</strong> and <strong>File types</strong>,
-labelled from the configuration.</p>
+<p>The form shows the guidance from the start. On the server, the
+profile checker runs on every save of a draft with files enabled,
+starting with the first save after the draft is created, even before any
+file is uploaded. It checks the selected profile and revision, the file
+annotations and the configured counts against the draft’s current files.
+It checks accepted formats by filename suffix. Only completed uploads
+count, so a publish request cannot rely on a file that is still
+uploading. A draft save reports the errors and keeps the draft. The same
+errors block publication through the form, a publish request or the API.
+A recommended requirement below its minimum is marked in yellow in the
+form and leaves publication open. A record with files disabled has no
+files to describe, so the form and the server apply no profile to
+it.</p>
+<p>After publication, the record’s page has a <strong>File
+meanings</strong> section: the selected profile above a table of the
+files with their semantic types and descriptions, as <a
+href="#fig-record-file-meanings">Figure 4</a> shows.</p>
+<figure id="fig-record-file-meanings" class="document-figure">
+<p><img src="media/record-file-meanings.png" style="width:80.0%" /></p>
+<figcaption><p><strong>Figure 4.</strong> File meanings on the page of
+the published record.</p></figcaption>
+</figure>
+<p>The search page offers two filters, <strong>Dataset category</strong>
+and <strong>File types</strong>, whose values are the profile and type
+names from the configuration. In <a href="#fig-search-filters">Figure
+5</a>, the repository holds this record and a second published deposit
+with a transcript and a guide under <strong>Transcribed
+interview</strong>. A reader who selects <strong>Interview
+transcript</strong> finds both datasets, one under each interview
+profile.</p>
+<figure id="fig-search-filters" class="document-figure">
+<p><img src="media/search-filters.png" style="width:40.0%" /></p>
+<figcaption><p><strong>Figure 5.</strong> Search filters with
+<strong>Interview transcript</strong> selected. The counts show the
+matching datasets for each profile and file type.</p></figcaption>
+</figure>
 <p>File annotations name and describe the files, so they follow the
 record’s file access. A reader who may not access a record’s files sees
 no annotations on its page or through the record API. The search index
-holds the annotations only of records whose files anyone may read, so a
-search or the <strong>File types</strong> filter cannot reveal
-restricted files; a record with restricted files is still found by its
-dataset category.</p>
+holds annotations only for records whose files anyone may read. This
+keeps restricted files out of search results and the <strong>File
+types</strong> filter. A record with restricted files can still be found
+by its dataset category.</p>
 <h1 data-number="4" id="configure-other-datasets"><span
 class="header-section-number">4</span> Configure Other Datasets</h1>
-<p>To support another domain, add its meanings, requirements and
-filename hints to the model’s configuration directories. The plugin uses
-the same metadata fields, endpoint, deposition controls and schema check
-for the new profiles. The examples below show configuration choices and
-identify where additional support is needed. The demonstrator repository
+<p>To support another domain, the repository builder adds its semantic
+types and profiles to the model’s configuration directories. The plugin
+applies the same deposition controls, profile checker, search filters
+and record page view to the new profiles. The three examples below
+differ in what they ask of a profile:</p>
+<ul>
+<li><strong>Catch-all deposits</strong> accept any material. The profile
+has no requirements, and a file that no specific type describes gets the
+type <code>other</code> and a description.</li>
+<li><strong>Cryo-EM maps</strong> follow the published rules of a
+community archive. Several meanings share one file format, and exact
+counts pair files without links between them.</li>
+<li><strong>Molecular dynamics</strong> follows the BioSim CZ
+architecture. The semantic types link to an ontology, the files of each
+simulation form an experiment, and processing services later find their
+inputs by type.</li>
+</ul>
+<p>The cryo-EM and molecular-dynamics examples also show where a
+repository needs support beyond file counts. The demonstrator repository
 adds each example as a further tag, and the difference from the
 preceding tag contains only YAML files.</p>
 <p>Before a profile goes into use, domain scientists review it against
-representative deposits and counterexamples. The plugin’s tests show
-that the configured rules are applied correctly; this review shows that
+representative deposits and counterexamples. The plugin applies the
+configured rules as written, and the domain scientists decide whether
 they are the right rules for the community.</p>
 <h2 data-number="4.1" id="catch-all-deposits"><span
 class="header-section-number">4.1</span> Catch-All Deposits</h2>
@@ -736,11 +895,14 @@ pre-selects <code>other</code> for every file that no more specific
 pattern matches. Set <code>requires_description: true</code> in the
 shared semantic-type definition for <code>other</code> to require a
 description whenever it is assigned, and
-<code>search_filter: false</code> to keep it out of the <strong>File
-types</strong> search filter, where it would match almost every general
-deposit. The depositor changes the files that deserve a specific meaning
-and describes the rest. The same rule applies as in the interview
-profiles: every file carries an annotation.</p>
+<code>search_filter: false</code> to leave it out of the <strong>File
+types</strong> search filter. In this profile every file has the type
+<code>other</code>, and the depositor describes the material in words.
+Readers use the filter to look for specific kinds of files, which
+<code>other</code> does not name. If the profile also permits specific
+types, the depositor selects one where it fits, and every file that
+keeps <code>other</code> gets a description. The same rule applies as in
+the interview profiles: every file carries an annotation.</p>
 <p>The demonstrator adds this profile in the tag
 <code>d5.1.3-catch-all</code> (<a
 href="https://github.com/krab1k/profile-guided-deposition/compare/d5.1.3-plugin...d5.1.3-catch-all">difference
@@ -752,11 +914,14 @@ shape of a molecule as a density map, a volume of values on a regular
 grid. The <a
 href="https://www.ebi.ac.uk/emdb/documentation/policies">Electron
 Microscopy Data Bank (EMDB)</a> archives such maps under published
-rules. Every entry has one primary map. Since 2022, entries from
-single-particle analysis and subtomogram averaging also need two half
-maps, each reconstructed from one half of the data. Masks and other
-additional maps are optional. <a href="#tbl-cryo-em-profile">Table 3</a>
-shows a profile modelled on these rules.</p>
+rules. Every entry has one primary map, and masks and other additional
+maps are optional. Since February 2022, a <a
+href="https://emdataresource.org/news/emdb_mandatory_half_maps.html">wwPDB
+policy</a> also requires two half maps for entries from single-particle
+analysis, helical reconstruction and subtomogram averaging, each
+reconstructed from one half of the data. <a
+href="#tbl-cryo-em-profile">Table 3</a> shows a profile modelled on
+these rules for single-particle analysis.</p>
 <table id="tbl-cryo-em-profile" class="document-table">
 <caption><p><strong>Table 3.</strong> Illustrative file requirements for
 a cryo-EM map deposit.</p></caption>
@@ -794,12 +959,12 @@ a cryo-EM map deposit.</p></caption>
 format cannot tell a primary map from a half map or a mask. The meaning
 comes from the depositor: filename patterns such as
 <code>*half*.mrc</code> suggest a type, and the depositor confirms or
-corrects it. The counts express pairing without links between files.
-With exactly two half maps in the deposit, a validation service finds
-both by their type and computes the resolution estimate from them. The
-profile recommends masks, although EMDB treats them as optional, because
-the mask applied during processing is needed to reproduce that
-estimate.</p>
+corrects it. The profile requires exactly two half maps, so a validation
+service finds the pair by their type and computes the resolution
+estimate from them. The two files need no link between them. The profile
+recommends masks, although EMDB treats them as optional, because
+reproducing a reported masked resolution estimate needs the mask that
+was used.</p>
 <p>Some relationships need more than file counts. A segmentation refers
 to the map it was drawn on, which a profile cannot state when a deposit
 holds several maps. Multipart images and OME-Zarr stores, where one
@@ -820,15 +985,18 @@ follows it.</p>
 <p>In that architecture, a study contains one or more experiments. Each
 experiment is one simulation setup or run with its own files, and the
 depositor confirms a semantic type for each file from a shared
-vocabulary. The vocabulary links each type to a class of the <a
+vocabulary. The vocabulary links most types to a class of the <a
 href="https://bioregistry.io/molsim">Molecular Simulation Ontology
-(MOLSIM)</a>, such as
-<code>http://purl.obolibrary.org/obo/MOLSIM_001091</code> for
-topologies; in the configuration, this link becomes the type’s
-<code>uri</code>. The architecture lists the files of a GROMACS
-experiment with their requirement levels, and these translate directly
-into a deposition profile, as <a href="#tbl-gromacs-profile">Table 4</a>
-shows.</p>
+(MOLSIM)</a>, for example the topology type to the class molecular
+topology format,
+<code>http://purl.obolibrary.org/obo/MOLSIM_001091</code>; in the
+configuration, this link becomes the type’s <code>uri</code>. The
+architecture lists the files of a GROMACS experiment with their
+requirement levels, and <a href="#tbl-gromacs-profile">Table 4</a>
+adapts them into a deposition profile. The architecture recommends the
+main TOP file and lists the included ITP files as optional; both have
+the topology type, so the profile has one recommended topology
+requirement. Energy files and logs are left out.</p>
 <table id="tbl-gromacs-profile" class="document-table">
 <caption><p><strong>Table 4.</strong> Illustrative GROMACS file
 requirements for one experiment.</p></caption>
@@ -899,48 +1067,50 @@ complete. File names give an unreliable answer. Many tools leave naming
 to the user, and one extension can stand for several kinds of file. A
 service that works from names carries its own naming rules for every
 tool and guesses when they fail.</p>
-<p>A deposit made under a profile already holds these answers, as <a
-href="#tbl-processing-answers">Table 5</a> shows.</p>
+<p>A service uses the profile and the file annotations to choose its
+tool and find its input files, as <a
+href="#tbl-processing-answers">Table 5</a> shows. It then checks whether
+these files meet its own input requirements.</p>
 <table id="tbl-processing-answers" class="document-table">
-<caption><p><strong>Table 5.</strong> What a processing service needs to
-know and where a deposit provides it.</p></caption>
+<caption><p><strong>Table 5.</strong> What a deposit stores and how a
+processing service uses it.</p></caption>
 <colgroup>
 <col style="width: 50%" />
 <col style="width: 50%" />
 </colgroup>
 <thead>
 <tr>
-<th>The service needs to know</th>
-<th>The deposit provides</th>
+<th>The deposit stores</th>
+<th>A service uses it to</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Which tool applies</td>
-<td>The selected profile, for example GROMACS.</td>
+<td>The selected profile</td>
+<td>Choose the tool, for example a GROMACS extractor.</td>
 </tr>
 <tr>
-<td>Which file plays which part</td>
-<td>The semantic types, suggested by the form and confirmed by the
-depositor.</td>
+<td>The semantic types of each file</td>
+<td>Find the files it reads, such as the run input or the topology.</td>
 </tr>
 <tr>
-<td>Whether the inputs are complete</td>
-<td>The required files, checked before publication.</td>
+<td>The profile’s requirements, checked before publication</td>
+<td>Rely on the required files being present.</td>
 </tr>
 <tr>
-<td>Which rules applied</td>
-<td>The profile revision stored with the deposit.</td>
+<td>The profile revision</td>
+<td>Know which version of the rules the deposit was checked
+against.</td>
 </tr>
 </tbody>
 </table>
 <p>A service might need several files of a deposit, each for a different
 purpose. It finds them through the annotations. The type says what a
-file is. A count limit makes a file unique: a GROMACS deposit has
-exactly one run input, so the service needs no further choice. Where
-several files share a type, the format tells them apart: a GROMACS
-topology in TOP format is the main topology, and ITP files of the same
-type hold parts that it includes.</p>
+file is. A count limit makes the choice for the service: the GROMACS
+profile requires exactly one run input, so the service finds that file
+by its type. Where several files share a type, the format tells them
+apart: a GROMACS topology in TOP format is the main topology, and ITP
+files of the same type hold parts that it includes.</p>
 <p>Repository builders can plan for this when they write a profile. They
 ask what the services that later read the deposit need, make those files
 required, and limit a type to one file where a service reads exactly
@@ -951,21 +1121,22 @@ one.</p>
 href="https://biosimcz-architecture.biodata.ceitec.cz/">BioSim CZ
 architecture</a> describes it for molecular dynamics. The profile
 identifies the simulation software and with it the extractor to use. The
-extractor reads the run input as its main source, and the topology and
-the structure for values the run input lacks, such as the force field or
-the box geometry. It finds each of these files by its type. An adaptor
-then maps the values to the repository’s metadata fields and
+extractor reads the run input as its main source. The topology adds
+hints on the force field and the water model, and the structure adds the
+box geometry and the system size. The file types identify these files.
+An adaptor then maps the values to the repository’s metadata fields and
 vocabularies, converting units where needed, and the depositor reviews
 the proposed values.</li>
 <li><strong>File previews.</strong> A previewer usually shows one file
 at a time and chooses how to show it from the file’s format. Some files
-need a partner. A trajectory holds only atom positions, so a viewer can
-draw it only together with a structure, and a cryo-EM map is easier to
-judge with its mask. A previewer that asks the repository which files
-belong to the previewed one can load them together: the trajectory plays
-on the structure of the same deposit, and the primary map appears with
-its mask. Files without a specific type are previewed one at a time, and
-a trajectory among them has no preview.</li>
+need a partner. A trajectory records how atoms move but usually not
+which atoms they are, so a viewer can draw it only together with a
+structure, and a cryo-EM map is easier to judge with its mask. A
+previewer that asks the repository which files belong to the previewed
+one can load them together: the trajectory plays on the structure of the
+same deposit, and the primary map appears with its mask. Files without a
+specific type are previewed one at a time, and a trajectory among them
+has no preview.</li>
 </ul>
 <p>In both cases the depositor gains from the types they assigned: the
 repository proposes metadata read from the files and shows the dataset
@@ -979,10 +1150,10 @@ Other consumers can use annotations for semantic grouping or further
 discovery filters, with their own display components or indexing.</p>
 <h1 data-number="6" id="contribution-to-fairness"><span
 class="header-section-number">6</span> Contribution to FAIRness</h1>
-<p>Profile-guided deposition contributes to the <a
-href="https://doi.org/10.1038/sdata.2016.18">FAIR principles</a> in
-specific ways. Some contributions come with the plugin, and others need
-further work by the repository builder.</p>
+<p>Some contributions of profile-guided deposition to the <a
+href="https://doi.org/10.1038/sdata.2016.18">FAIR principles</a> come
+with the plugin, and others need further work by the repository
+builder.</p>
 <p>With the plugin installed, the repository:</p>
 <ul>
 <li>states the expected files for each kind of dataset and checks them
@@ -1014,28 +1185,28 @@ and add export formats</a>.</li>
 <p>Report profile conformance and content checks as separate results.
 Profile conformance says which files are present and how they are
 described; a content check says whether a file’s content is valid for
-its type. An overall FAIR assessment also covers identifiers, access,
-licensing and preservation, and needs a broader method such as the <a
+its type. An overall FAIR assessment covers the data and metadata of the
+whole record, including its persistent identifier, licence and access
+conditions, which the repository’s other services provide. The <a
 href="https://doi.org/10.15497/RDA00050">RDA FAIR Data Maturity
-Model</a>.</p>
+Model</a> gives indicators for such an assessment.</p>
 <h1 data-number="7" id="conclusion"><span
 class="header-section-number">7</span> Conclusion</h1>
-<p>This guide described how to add profile-guided deposition to a
-repository. The repository builder works with domain scientists to
-define shared semantic types and deposition profiles. Deposition
-controls help depositors assign file meanings and show which
-requirements their files meet. A profile checker applies the same rules
-on the server: depositors can save incomplete drafts, and publication is
-blocked until the required files are present and correctly annotated.
-The repository keeps its existing services for files, metadata, access
-and publication.</p>
+<p>The repository builder works with domain scientists to define shared
+semantic types and deposition profiles. Deposition controls help
+depositors assign file meanings and show which requirements their files
+meet. A profile checker applies the same rules on the server: depositors
+can save incomplete drafts, and publication is blocked until the
+required files are present and correctly annotated. The repository keeps
+its existing services for files, metadata, access and publication.</p>
 <p>In CESNET Invenio, the oarepo-pgd plugin provides these components. A
 repository installs the plugin, enables it on the dataset model, adds
-its configuration files and connects the deposit form. Other domains can
-be supported by adding configuration, as long as their requirements can
-be expressed as file counts. Relationships between files, grouping files
-into experiments and metadata extraction need further implementation, as
-the cryo-EM and molecular-dynamics examples show.</p>
+its configuration and connects it to the deposit form and the record
+page. Other domains can be supported by adding configuration, as long as
+their requirements can be expressed as file counts. Relationships
+between files, grouping files into experiments and metadata extraction
+need further implementation, as the cryo-EM and molecular-dynamics
+examples show.</p>
 <p>Before adoption, domain scientists should review the profiles against
 representative deposits. A repository with its own deposit form or
 publication workflow should also make one test deposit through the form
@@ -1050,12 +1221,10 @@ principů v rámci NRP/NDI. Národní repozitářová platforma pro výzkumná
 data / CESNET, version 1.2 (2026). <a
 href="https://doi.org/10.71495/5dv6-v116"
 class="uri">https://doi.org/10.71495/5dv6-v116</a>.</li>
-<li>M5.1.2 Profile-guided deposition: concept and demonstration.
-National Repository Platform for Research Data (2026).</li>
-<li>oarepo-pgd: profile-guided deposition plugin for CESNET Invenio,
-version 0.4.1. <a
-href="https://github.com/sb-ncbr/oarepo-pgd/tree/v0.4.1"
-class="uri">https://github.com/sb-ncbr/oarepo-pgd/tree/v0.4.1</a>.</li>
+<li>oarepo-pgd: profile-guided deposition plugin for CESNET Invenio.
+This guide describes release 0.4.1. <a
+href="https://github.com/sb-ncbr/oarepo-pgd"
+class="uri">https://github.com/sb-ncbr/oarepo-pgd</a>.</li>
 <li>Profile-guided deposition demonstrator. CESNET Invenio repository
 with the plugin installed and configured. <a
 href="https://github.com/krab1k/profile-guided-deposition"
@@ -1080,15 +1249,16 @@ class="uri">https://biosimcz-architecture.biodata.ceitec.cz/</a>.</li>
 <tbody>
 <tr>
 <td><span id="glossary-cesnet-invenio">CESNET Invenio</span></td>
-<td>The Invenio-based repository platform used within NRP, distributed
-as the OARepo software packages.</td>
+<td>The Invenio-based repository platform used within NRP, built on the
+OARepo software packages.</td>
 </tr>
 <tr>
 <td><span id="glossary-deposition-profile">Deposition
 profile</span></td>
 <td>File requirements and depositor guidance for a kind of dataset,
-using shared semantic types. It complements the repository’s metadata
-profile, which describes the dataset as a whole.</td>
+using shared semantic types. It is a specific kind of application
+profile and complements the repository’s metadata profile, which
+describes the dataset as a whole.</td>
 </tr>
 <tr>
 <td><span id="glossary-experiment">Experiment</span></td>
