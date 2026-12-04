@@ -106,7 +106,7 @@ href="https://orcid.org/0000-0002-0296-2452">0000-0002-0296-2452</a></td>
 <td>Filip Rusz</td>
 <td><a
 href="https://orcid.org/0009-0002-0046-9725">0009-0002-0046-9725</a></td>
-<td>251814@mail.muni.cz</td>
+<td>frfr@mail.muni.cz</td>
 </tr>
 </tbody>
 </table>
@@ -269,25 +269,26 @@ deposit stores and how a processing service uses it.</a>
 <h1 class="unnumbered unlisted" id="executive-summary">Executive
 Summary</h1>
 <p>This document is a guide for repository builders who want to add
-profile-guided deposition to a research data repository. Profile-guided
-deposition helps depositors supply the files their community expects and
-record what each file means. The deliverable also includes its
+profile-guided deposition to a research data repository. In
+profile-guided deposition, the repository describes each kind of dataset
+with a deposition profile that lists the files the research community
+expects. The depositor selects a profile and assigns each uploaded file
+a semantic type that says what the file represents. The repository shows
+which requirements the files meet and blocks publication until the
+required files are present. The deliverable also includes its
 implementation: the oarepo-pgd plugin, which adds profile-guided
 deposition to CESNET Invenio repositories, and a demonstrator repository
 with the plugin installed and configured.</p>
 <p>Repository builders define semantic types once and reuse them in
-several deposition profiles. In the guide’s interview example, the
-profiles for recorded and transcribed interviews use the same semantic
-types; one requires a recording and the other a transcript. The guide
-describes the components a repository needs: community configuration,
-deposition controls, a profile checker, search filters, a record page
-view, and the repository’s own file, metadata and lifecycle services. A
-step-by-step walkthrough shows how to install the oarepo-pgd plugin in a
-CESNET Invenio repository, add the interview configuration and connect
-it to the deposit form and the record page. Screenshots follow an
-interview deposit from draft to publication. Labels and guidance can be
-written in several languages, and the plugin’s own texts come in English
-and Czech.</p>
+several deposition profiles. The guide describes the components a
+repository needs: community configuration, deposition controls, a
+profile checker, search filters, a record page view, and the
+repository’s own file, metadata and lifecycle services. A step-by-step
+walkthrough shows how to install the oarepo-pgd plugin in a CESNET
+Invenio repository, add an example configuration and connect it to the
+deposit form and the record page. Screenshots follow an example deposit
+from draft to publication. Labels and guidance can be written in several
+languages, and the plugin’s own texts come in English and Czech.</p>
 <p>Further examples show how the same profile format supports catch-all
 deposits, cryo-EM maps and molecular-dynamics simulations following the
 BioSim CZ architecture. The guide also outlines how processing services
@@ -313,12 +314,12 @@ when it explains which files to include and asks what each file
 means.</p>
 <p>The NRP <a href="https://doi.org/10.71495/5dv6-v116">analysis of
 procedures for implementing the FAIR principles</a> recommends that
-repositories support the data standards of each research field and offer
-tools in the user interface for checking whether uploaded data comply.
-The analysis describes a repository’s rules through its metadata profile
-and data policy, together with the community’s FAIR Implementation
-Profile where one exists. A deposition profile adds file requirements to
-these rules.</p>
+repositories support the data standards of each research field. It also
+asks them to offer tools in the user interface for checking whether
+uploaded data comply. The analysis describes a repository’s rules
+through its metadata profile and data policy, together with the
+community’s FAIR Implementation Profile where one exists. A deposition
+profile adds file requirements to these rules.</p>
 <p>Profile-guided deposition helps depositors supply the expected files
 and describe what they mean. <strong>Semantic types</strong> identify
 what individual files represent, independently of their format. A
@@ -493,8 +494,7 @@ illustrative interview profiles.</p></caption>
 deposit with a transcript and an interview guide meets the Transcribed
 interview profile, while the Recorded interview profile still asks for a
 recording. The interview guide has the same meaning under both profiles,
-and the depositor’s annotations stay when the profile changes. The
-walkthrough in the next chapter shows this in the deposit form.</p>
+and the depositor’s annotations stay when the profile changes.</p>
 <p>The Transcribed interview profile is shown below in the configuration
 format used by the implementation walkthrough, with fewer filename
 patterns and English texts only:</p>
@@ -524,17 +524,17 @@ class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb2-1"><a href="
 <p>The profile’s <code>id</code> and <code>revision</code> identify the
 configuration applied to a deposit, and <code>dataset_category</code>
 supplies its display name. The profile’s <code>semantic_types</code>
-list names the permitted types; a file can carry only these types. Their
+list names the permitted types. A file can carry only these types. Their
 <code>filename_patterns</code> pre-select a type for matching uploads,
 which the depositor can change. When several patterns match, the most
-specific one decides; if equally specific patterns belong to different
+specific one decides. If equally specific patterns belong to different
 types, no type is pre-selected. The optional <code>formats</code> list
-names the accepted formats, identified here by file suffix; the
+names the accepted formats, identified here by file suffix. The
 interview-guide type omits it and accepts any format. A repository can
 also identify formats from file content. Each entry in
 <code>requirements</code> sets its <code>level</code>, a
 <code>min_files</code> count and an optional <code>max_files</code>
-count; omitting <code>max_files</code> leaves the upper count
+count. Omitting <code>max_files</code> leaves the upper count
 unrestricted. The <code>help</code> text explains what to provide. Each
 text is either a single string, as in this profile, or a mapping from
 language codes to strings, as in the semantic types above. The exact
@@ -587,7 +587,7 @@ parts and who supplies them.</p>
 <figcaption><p><strong>Figure 1.</strong> Parts of profile-guided
 deposition in a CESNET Invenio repository.</p></figcaption>
 </figure>
-<p>The green rectangle is configuration; yellow rounded boxes are
+<p>The green rectangle is configuration. Yellow rounded boxes are
 activities. Unfilled dashed boundaries show who supplies each part. <a
 href="#tbl-component-responsibilities">Table 2</a> explains what each
 part does.</p>
@@ -623,8 +623,9 @@ suggested type of each file and sees the requirement counts.</td>
 <td>Profile checker</td>
 <td>Plugin</td>
 <td>On the server, for deposits with files enabled, it checks the
-annotations and requirements against the draft’s current files whenever
-an existing draft is saved, and before publication.</td>
+annotations and requirements against the draft’s current files on every
+save, starting with the first save after the draft is created, and
+before publication.</td>
 </tr>
 <tr>
 <td>Search filters</td>
@@ -677,11 +678,11 @@ Search results are incomplete while the existing records are indexed
 again, so the builder plans this step like other maintenance.</li>
 </ol>
 <p>The <a
-href="https://github.com/sb-ncbr/oarepo-pgd/blob/v0.4.1/README.md#installation">plugin’s
+href="https://github.com/sb-ncbr/oarepo-pgd/blob/v0.4.2/README.md#installation">plugin’s
 README</a> gives the installation commands and code. It describes
-version 0.4.1 of the plugin, for a repository generated from the
+version 0.4.2 of the plugin, for a repository generated from the
 standard CESNET Invenio templates on <code>oarepo-app</code> 8 (OARepo
-14.2, InvenioRDM 14); each later version has its own README.</p>
+14.2, InvenioRDM 14).</p>
 <p>After installation, the standard tabbed deposit form renames its
 files tab to <strong>Files and meanings</strong> and shows the profile
 controls there. When a model has only one profile, the form preselects
@@ -706,11 +707,11 @@ Configuration</h2>
 <p>The configuration lives in two directories next to the model:</p>
 <ul>
 <li><code>models/datasets/config/semantic-types/</code> holds the
-semantic types, here the three interview types shown above.</li>
+semantic types, here the three interview types.</li>
 <li><code>models/datasets/config/profiles/</code> holds one file per
-profile, here Transcribed interview as shown above and Recorded
-interview, which requires a recording and accepts a transcript and a
-guide as optional files.</li>
+profile, here Transcribed interview and Recorded interview, which
+requires a recording and accepts a transcript and a guide as optional
+files.</li>
 </ul>
 <p>The <a
 href="https://github.com/krab1k/profile-guided-deposition/tree/d5.1.3-plugin/models/datasets/config">demonstrator’s
@@ -727,13 +728,16 @@ Czech.</p>
 class="header-section-number">3.3</span> Adapt the Controls and Use the
 API</h2>
 <p>The builder can change how the controls look, and the plugin keeps
-running the checks. The profile selector, the requirement cards, the
-file assignments table and the semantic definitions can each be replaced
-by the repository’s own component. The record page table can be replaced
-by the repository’s own template. A repository with its own deposit form
-places the controls itself. The <a
+running the checks. A repository replaces any of them with its own
+component: the profile selector, the requirement cards and each card,
+the file assignments table and each row, the semantic definitions, the
+arrangement as a whole, or the uploader on its own. It can replace the
+record page table with its own template. A repository with its own
+deposit form places the controls itself and passes its uploader as their
+child, so it can put its own heading or other text beside it. The <a
 href="https://github.com/sb-ncbr/oarepo-pgd/blob/main/docs/deposit-form.md">plugin’s
-deposit form documentation</a> describes both.</p>
+deposit form documentation</a> lists every replaceable part with the
+data each replacement receives.</p>
 <p>An independent frontend or other software uses two endpoints of the
 plugin: one serves the configuration, and one checks a saved draft and
 returns each problem with a code, together with the file count and state
@@ -855,8 +859,8 @@ class="header-section-number">4</span> Configure Other Datasets</h1>
 <p>To support another domain, the repository builder adds its semantic
 types and profiles to the model’s configuration directories. The plugin
 applies the same deposition controls, profile checker, search filters
-and record page view to the new profiles. The three examples below
-differ in what they ask of a profile:</p>
+and record page view to the new profiles. The three examples differ in
+what they ask of a profile:</p>
 <ul>
 <li><strong>Catch-all deposits</strong> accept any material. The profile
 has no requirements, and a file that no specific type describes gets the
@@ -989,12 +993,12 @@ vocabulary. The vocabulary links most types to a class of the <a
 href="https://bioregistry.io/molsim">Molecular Simulation Ontology
 (MOLSIM)</a>, for example the topology type to the class molecular
 topology format,
-<code>http://purl.obolibrary.org/obo/MOLSIM_001091</code>; in the
+<code>http://purl.obolibrary.org/obo/MOLSIM_001091</code>. In the
 configuration, this link becomes the type’s <code>uri</code>. The
 architecture lists the files of a GROMACS experiment with their
 requirement levels, and <a href="#tbl-gromacs-profile">Table 4</a>
 adapts them into a deposition profile. The architecture recommends the
-main TOP file and lists the included ITP files as optional; both have
+main TOP file and lists the included ITP files as optional. Both have
 the topology type, so the profile has one recommended topology
 requirement. Energy files and logs are left out.</p>
 <table id="tbl-gromacs-profile" class="document-table">
@@ -1184,7 +1188,7 @@ and add export formats</a>.</li>
 </ul>
 <p>Report profile conformance and content checks as separate results.
 Profile conformance says which files are present and how they are
-described; a content check says whether a file’s content is valid for
+described. A content check says whether a file’s content is valid for
 its type. An overall FAIR assessment covers the data and metadata of the
 whole record, including its persistent identifier, licence and access
 conditions, which the repository’s other services provide. The <a
@@ -1195,7 +1199,7 @@ class="header-section-number">7</span> Conclusion</h1>
 <p>The repository builder works with domain scientists to define shared
 semantic types and deposition profiles. Deposition controls help
 depositors assign file meanings and show which requirements their files
-meet. A profile checker applies the same rules on the server: depositors
+meet. A profile checker applies the same rules on the server. Depositors
 can save incomplete drafts, and publication is blocked until the
 required files are present and correctly annotated. The repository keeps
 its existing services for files, metadata, access and publication.</p>
@@ -1222,7 +1226,7 @@ data / CESNET, version 1.2 (2026). <a
 href="https://doi.org/10.71495/5dv6-v116"
 class="uri">https://doi.org/10.71495/5dv6-v116</a>.</li>
 <li>oarepo-pgd: profile-guided deposition plugin for CESNET Invenio.
-This guide describes release 0.4.1. <a
+This guide describes release 0.4.2. <a
 href="https://github.com/sb-ncbr/oarepo-pgd"
 class="uri">https://github.com/sb-ncbr/oarepo-pgd</a>.</li>
 <li>Profile-guided deposition demonstrator. CESNET Invenio repository
