@@ -125,26 +125,30 @@ Abbreviations</h1>
 <td style="text-align: left;">Czech Core Metadata Model</td>
 </tr>
 <tr>
-<td style="text-align: left;">EMDB</td>
-<td style="text-align: left;">Electron Microscopy Data Bank</td>
+<td style="text-align: left;">cryo-EM</td>
+<td style="text-align: left;">Cryo-electron microscopy</td>
 </tr>
 <tr>
-<td style="text-align: left;">FAIR</td>
-<td style="text-align: left;">Findable, Accessible, Interoperable,
+<td style="text-align: left;">EMDB E</td>
+<td style="text-align: left;">lectron Microscopy Data Bank</td>
+</tr>
+<tr>
+<td style="text-align: left;">FAIR F</td>
+<td style="text-align: left;">indable, Accessible, Interoperable,
 Reusable</td>
 </tr>
 <tr>
-<td style="text-align: left;">MOLSIM</td>
-<td style="text-align: left;">Molecular Simulation Ontology</td>
+<td style="text-align: left;">MOLSIM M</td>
+<td style="text-align: left;">olecular Simulation Ontology</td>
 </tr>
 <tr>
-<td style="text-align: left;">NRP</td>
-<td style="text-align: left;">National Repository Platform for Research
+<td style="text-align: left;">NRP N</td>
+<td style="text-align: left;">ational Repository Platform for Research
 Data</td>
 </tr>
 <tr>
-<td style="text-align: left;">RDA</td>
-<td style="text-align: left;">Research Data Alliance</td>
+<td style="text-align: left;">RDA R</td>
+<td style="text-align: left;">esearch Data Alliance</td>
 </tr>
 </tbody>
 </table>
@@ -263,7 +267,7 @@ GROMACS file requirements for one experiment.</a>
 </div>
 <div class="contents-entry contents-level-1">
 <a href="#tbl-processing-answers"><strong>Table 5.</strong> What a
-deposit stores and how a processing service uses it.</a>
+deposit provides and how a processing service uses it.</a>
 </div>
 </div>
 <h1 class="unnumbered unlisted" id="executive-summary">Executive
@@ -281,8 +285,8 @@ deposition to CESNET Invenio repositories, and a demonstrator repository
 with the plugin installed and configured.</p>
 <p>Repository builders define semantic types once and reuse them in
 several deposition profiles. The guide describes the components a
-repository needs: community configuration, deposition controls, a
-profile checker, search filters, a record page view, and the
+repository needs: semantic types and deposition profiles, deposition
+controls, a profile checker, search filters, a record page view, and the
 repository’s own file, metadata and lifecycle services. A step-by-step
 walkthrough shows how to install the oarepo-pgd plugin in a CESNET
 Invenio repository, add an example configuration and connect it to the
@@ -318,16 +322,18 @@ repositories support the data standards of each research field. It also
 asks them to offer tools in the user interface for checking whether
 uploaded data comply. The analysis describes a repository’s rules
 through its metadata profile and data policy, together with the
-community’s FAIR Implementation Profile where one exists. A deposition
-profile adds file requirements to these rules.</p>
+community’s FAIR Implementation Profile where one exists. Profile-guided
+deposition adds file requirements to these rules.</p>
 <p>Profile-guided deposition helps depositors supply the expected files
 and describe what they mean. <strong>Semantic types</strong> identify
 what individual files represent, independently of their format. A
-<strong>deposition profile</strong> uses these shared meanings to define
-file requirements and guidance for a kind of dataset. Several profiles
-can reuse the same semantic types. The approach builds on established
-practices: <a href="https://doi.org/10.3233/DS-210053">profiles that
-describe research packages</a>, <a
+<strong>file annotation</strong> records the semantic types assigned to
+a file, with an optional description. A <strong>deposition
+profile</strong> uses these shared meanings to define file requirements
+and guidance for a kind of dataset. Several profiles can reuse the same
+semantic types. The approach builds on established practices: <a
+href="https://doi.org/10.3233/DS-210053">profiles that describe research
+packages</a>, <a
 href="https://doi.org/10.1038/s41597-022-01815-3">community-defined
 templates that guide metadata entry</a> and <a
 href="https://www.dublincore.org/specifications/dublin-core/profile-guidelines/">application
@@ -339,17 +345,18 @@ community requirements into semantic types, profiles and guidance. The
 <strong>depositor</strong> uploads files and reviews their annotations.
 <strong>Consumers</strong> are people or software that use the files and
 their annotations to understand or process the dataset.</p>
-<p>The repository already uploads files, saves metadata, controls access
-and manages publication. Profile-guided deposition adds configuration,
-file annotations, deposition controls and a publication check to these
-services. Within NRP, the repository’s metadata profile describes the
-dataset as a whole and maps it to the common Czech Core Metadata Model
-(CCMM) record for discovery in the National Metadata Directory.
-Profile-guided deposition adds two fields for file information to the
-repository record and stores the file annotations there. The existing
-dataset description and its mappings stay unchanged. Adding them to
-metadata exports, such as DataCite, and to the CCMM record for the
-National Metadata Directory is a later step.</p>
+<p>The repository already stores uploaded files, saves metadata,
+controls access and manages publication. Profile-guided deposition adds
+configuration, file annotations, deposition controls and a publication
+check to these services. Within NRP, the repository’s metadata profile
+describes the dataset as a whole and maps it to the common Czech Core
+Metadata Model (CCMM) record for discovery in the National Metadata
+Directory. Profile-guided deposition adds two fields for file
+information to the repository record and stores the file annotations
+there. The existing dataset description and its mappings stay unchanged.
+The repository can later include the file annotations in metadata
+exports such as DataCite and in the CCMM record for the National
+Metadata Directory.</p>
 <p>The first chapters follow one example: a depositor shares an
 interview recording, its transcript and an interview guide, and two
 profiles describe recorded and transcribed interviews. The
@@ -411,18 +418,18 @@ refuses the profile.</p>
 <h2 data-number="2.3" id="suggestions-formats-and-matching"><span
 class="header-section-number">2.3</span> Suggestions, Formats and
 Matching</h2>
-<p>Each permitted type can also carry filename suggestions and a list of
-accepted formats. Filename suggestions help the form propose a type, and
-they belong to the profile because naming conventions differ between
+<p>For each permitted type, the profile can list filename patterns and
+accepted formats. The form uses the patterns to suggest a type. The
+patterns belong to the profile because naming conventions differ between
 communities and tools. Accepted formats let the repository check that a
 file uses a representation the community accepts for that meaning, for
 example WAV or FLAC for interview recordings. The meaning itself stays
 independent of format: every permitted type remains selectable for any
 file, and the checks report a format the profile does not accept.</p>
-<p>A filename suggestion becomes an assignment as soon as the file is
-uploaded, and the depositor reviews it and corrects it where needed. A
-PDF can be an interview transcript or an interview guide, and only the
-depositor knows which.</p>
+<p>When a filename pattern yields a suggested type, the form assigns
+that type on upload. The depositor reviews the assignment and corrects
+it if needed. A PDF can be an interview transcript or an interview
+guide, and only the depositor knows which.</p>
 <p>A file matches a requirement when the requirement lists any of the
 file’s assigned semantic types. Only the files the repository currently
 holds for the deposit count, and each file counts once per matching
@@ -497,7 +504,7 @@ recording. The interview guide has the same meaning under both profiles,
 and the depositor’s annotations stay when the profile changes.</p>
 <p>The Transcribed interview profile is shown below in the configuration
 format used by the implementation walkthrough, with fewer filename
-patterns and English texts only:</p>
+patterns than the full configuration and English texts only:</p>
 <div class="sourceCode" id="cb2"><pre
 class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">id</span><span class="kw">:</span><span class="at"> transcribed-interview</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">revision</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;1.0&quot;</span></span>
@@ -528,18 +535,18 @@ list names the permitted types. A file can carry only these types. Their
 <code>filename_patterns</code> pre-select a type for matching uploads,
 which the depositor can change. When several patterns match, the most
 specific one decides. If equally specific patterns belong to different
-types, no type is pre-selected. The optional <code>formats</code> list
-names the accepted formats, identified here by file suffix. The
-interview-guide type omits it and accepts any format. A repository can
-also identify formats from file content. Each entry in
-<code>requirements</code> sets its <code>level</code>, a
-<code>min_files</code> count and an optional <code>max_files</code>
-count. Omitting <code>max_files</code> leaves the upper count
-unrestricted. The <code>help</code> text explains what to provide. Each
-text is either a single string, as in this profile, or a mapping from
-language codes to strings, as in the semantic types above. The exact
-pattern <code>interview.txt</code> matches the transcript file used in
-the walkthrough.</p>
+types, no type is pre-selected. The exact pattern
+<code>interview.txt</code> matches the transcript file used in the
+walkthrough. The optional <code>formats</code> list names the accepted
+formats, identified here by file suffix. The interview-guide type omits
+it and accepts any format. A repository can also identify formats from
+file content. Each entry in <code>requirements</code> sets its
+<code>level</code>, a <code>min_files</code> count and an optional
+<code>max_files</code> count. Omitting <code>max_files</code> leaves the
+upper count unrestricted. The <code>help</code> text explains what to
+provide. The display name, labels and help texts are each either a
+single string, as in this profile, or a mapping from language codes to
+strings, as in the semantic types above.</p>
 <h1 data-number="3" id="implementation-walkthrough-cesnet-invenio"><span
 class="header-section-number">3</span> Implementation Walkthrough:
 CESNET Invenio</h1>
@@ -548,11 +555,12 @@ plugin</a>, developed as part of this deliverable, adds profile-guided
 deposition to the existing services of a CESNET Invenio repository. To
 use it, the repository builder installs the plugin once and adds the
 configuration. The configuration describes the community’s files as
-semantic types and deposition profiles in YAML files next to the model,
-and it grows with each new domain. The plugin supplies the deposition
-controls, the profile checker, the search filters and the record page
-view. <a href="#fig-repository-architecture">Figure 1</a> shows these
-parts and who supplies them.</p>
+semantic types and deposition profiles in YAML files next to the
+repository’s dataset model, and it grows with each new domain. The
+plugin supplies the deposition controls, the profile checker, the search
+filters and the record page view. <a
+href="#fig-repository-architecture">Figure 1</a> shows these parts and
+who supplies them.</p>
 <figure id="fig-repository-architecture" class="document-figure">
 <pre class="mermaid"><code>flowchart TB
     subgraph Builder[&quot;Repository builder&quot;]
@@ -587,8 +595,9 @@ parts and who supplies them.</p>
 <figcaption><p><strong>Figure 1.</strong> Parts of profile-guided
 deposition in a CESNET Invenio repository.</p></figcaption>
 </figure>
-<p>The green rectangle is configuration. Yellow rounded boxes are
-activities. Unfilled dashed boundaries show who supplies each part. <a
+<p>The green rectangle is configuration. Yellow rounded boxes are the
+plugin’s components, the repository’s services and the consumers.
+Unfilled dashed boundaries show who supplies each part. <a
 href="#tbl-component-responsibilities">Table 2</a> explains what each
 part does.</p>
 <table id="tbl-component-responsibilities" class="document-table">
@@ -684,11 +693,12 @@ version 0.4.2 of the plugin, for a repository generated from the
 standard CESNET Invenio templates on <code>oarepo-app</code> 8 (OARepo
 14.2, InvenioRDM 14).</p>
 <p>After installation, the standard tabbed deposit form renames its
-files tab to <strong>Files and meanings</strong> and shows the profile
-controls there. When a model has only one profile, the form preselects
-it for a draft without a profile. The controls follow the repository’s
-visual style. On the page of a published record, readers who may access
-its files see a <strong>File meanings</strong> section.</p>
+files tab to <strong>Files and meanings</strong> and shows the
+deposition controls there. When a model has only one profile, the form
+pre-selects it for a draft without a profile. The controls follow the
+repository’s visual style. On the page of a published record, readers
+who may access its files see a <strong>File meanings</strong>
+section.</p>
 <p>The <a
 href="https://github.com/krab1k/profile-guided-deposition">demonstrator
 repository</a> records the result as tags:</p>
@@ -717,18 +727,17 @@ files.</li>
 href="https://github.com/krab1k/profile-guided-deposition/tree/d5.1.3-plugin/models/datasets/config">demonstrator’s
 interview configuration</a> contains both profiles in full, with Czech
 texts and further filename patterns.</p>
-<p>The repository checks the configuration when it starts and starts
-only when the configuration is valid. A message names each file with a
-mistake. A text given in several languages is shown in the reader’s
-language. When that language is missing, the repository shows English,
-and without English the first language given. The plugin’s own texts,
-such as the form’s buttons and the check’s messages, come in English and
-Czech.</p>
+<p>The repository checks the configuration at startup and starts only if
+it is valid. An error message names each file that contains a mistake. A
+text given in several languages is shown in the reader’s language. When
+that language is missing, the repository shows English, and without
+English the first language given. The plugin’s own texts, such as the
+form’s buttons and the check’s messages, come in English and Czech.</p>
 <h2 data-number="3.3" id="adapt-the-controls-and-use-the-api"><span
 class="header-section-number">3.3</span> Adapt the Controls and Use the
 API</h2>
 <p>The builder can change how the controls look, and the plugin keeps
-running the checks. A repository replaces any of them with its own
+running the checks. A repository can replace any of them with its own
 component: the profile selector, the requirement cards and each card,
 the file assignments table and each row, the semantic definitions, the
 arrangement as a whole, or the uploader on its own. It can replace the
@@ -738,10 +747,10 @@ child, so it can put its own heading or other text beside it. The <a
 href="https://github.com/sb-ncbr/oarepo-pgd/blob/main/docs/deposit-form.md">plugin’s
 deposit form documentation</a> lists every replaceable part with the
 data each replacement receives.</p>
-<p>An independent frontend or other software uses two endpoints of the
-plugin: one serves the configuration, and one checks a saved draft and
-returns each problem with a code, together with the file count and state
-of each requirement. The <a
+<p>An independent frontend or other software can use two endpoints of
+the plugin: one serves the configuration, and one checks a saved draft
+and returns each problem with a code, together with the file count and
+state of each requirement. The <a
 href="https://github.com/sb-ncbr/oarepo-pgd/blob/main/docs/api.md">plugin’s
 API documentation</a> describes both endpoints, the two fields and what
 saving and publication report.</p>
@@ -819,8 +828,8 @@ annotations and the configured counts against the draft’s current files.
 It checks accepted formats by filename suffix. Only completed uploads
 count, so a publish request cannot rely on a file that is still
 uploading. A draft save reports the errors and keeps the draft. The same
-errors block publication through the form, a publish request or the API.
-A recommended requirement below its minimum is marked in yellow in the
+errors block publication through the deposit form and through the API. A
+recommended requirement below its minimum is marked in yellow in the
 form and leaves publication open. A record with files disabled has no
 files to describe, so the form and the server apply no profile to
 it.</p>
@@ -922,8 +931,8 @@ rules. Every entry has one primary map, and masks and other additional
 maps are optional. Since February 2022, a <a
 href="https://emdataresource.org/news/emdb_mandatory_half_maps.html">wwPDB
 policy</a> also requires two half maps for entries from single-particle
-analysis, helical reconstruction and subtomogram averaging, each
-reconstructed from one half of the data. <a
+analysis, helical reconstruction and subtomogram averaging. Each half
+map is reconstructed from one half of the data. <a
 href="#tbl-cryo-em-profile">Table 3</a> shows a profile modelled on
 these rules for single-particle analysis.</p>
 <table id="tbl-cryo-em-profile" class="document-table">
@@ -1076,7 +1085,7 @@ tool and find its input files, as <a
 href="#tbl-processing-answers">Table 5</a> shows. It then checks whether
 these files meet its own input requirements.</p>
 <table id="tbl-processing-answers" class="document-table">
-<caption><p><strong>Table 5.</strong> What a deposit stores and how a
+<caption><p><strong>Table 5.</strong> What a deposit provides and how a
 processing service uses it.</p></caption>
 <colgroup>
 <col style="width: 50%" />
@@ -1084,7 +1093,7 @@ processing service uses it.</p></caption>
 </colgroup>
 <thead>
 <tr>
-<th>The deposit stores</th>
+<th>The deposit provides</th>
 <th>A service uses it to</th>
 </tr>
 </thead>
@@ -1098,7 +1107,7 @@ processing service uses it.</p></caption>
 <td>Find the files it reads, such as the run input or the topology.</td>
 </tr>
 <tr>
-<td>The profile’s requirements, checked before publication</td>
+<td>Required files, checked before publication</td>
 <td>Rely on the required files being present.</td>
 </tr>
 <tr>
@@ -1133,12 +1142,12 @@ vocabularies, converting units where needed, and the depositor reviews
 the proposed values.</li>
 <li><strong>File previews.</strong> A previewer usually shows one file
 at a time and chooses how to show it from the file’s format. Some files
-need a partner. A trajectory records how atoms move but usually not
-which atoms they are, so a viewer can draw it only together with a
-structure, and a cryo-EM map is easier to judge with its mask. A
-previewer that asks the repository which files belong to the previewed
-one can load them together: the trajectory plays on the structure of the
-same deposit, and the primary map appears with its mask. Files without a
+need a partner. A trajectory records how atoms move and usually leaves
+out which atoms they are, so a viewer can draw it only together with a
+structure. A cryo-EM map is easier to judge with its mask. A previewer
+that asks the repository which files belong to the previewed one can
+load them together: the trajectory plays on the structure of the same
+deposit, and the primary map appears with its mask. Files without a
 specific type are previewed one at a time, and a trajectory among them
 has no preview.</li>
 </ul>
@@ -1271,7 +1280,7 @@ its own files and deposition profile.</td>
 </tr>
 <tr>
 <td><span id="glossary-fair">FAIR</span></td>
-<td>Findable, Accessible, Interoperable, and Reusable: principles for
+<td>Findable, Accessible, Interoperable and Reusable: principles for
 making data useful to people and software.</td>
 </tr>
 <tr>
